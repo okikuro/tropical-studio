@@ -2099,13 +2099,14 @@
         const res = await fetch(`${gasUrl}?mode=sync`);
         const data = await res.json();
         if (!data.ok) return;
-        if (data.state && typeof data.state.spent === "number" && data.state.cycleKey === getCurrentCycleKey()) {
+        const normCycle = (v) => { const s = String(v || ""); const m = s.match(/(\d{4})-(\d{2})/); if (m) return `${m[1]}-${m[2]}`; const d = new Date(s); return isNaN(d) ? s : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+        if (data.state && typeof data.state.spent === "number" && normCycle(data.state.cycleKey) === getCurrentCycleKey()) {
           state.spent = data.state.spent;
           localStorage.setItem("ts_spent", state.spent.toFixed(3));
           renderBudget();
         }
         if (Array.isArray(data.gallery) && data.gallery.length > 0) {
-          state.gallery = data.gallery;
+          state.gallery = data.gallery.map(g => ({ ...g, img: (g.img || "").replace(/drive\.google\.com\/uc\?export=view&id=([\w-]+)/, "drive.google.com/thumbnail?id=$1&sz=w1024") }));
           await persistGallery();
           renderGallery();
         }
