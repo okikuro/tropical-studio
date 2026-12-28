@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tropical Studio - 創作専用アプリ</title>
+  <style>
+    :root {
+      --bg-top: #e0f7ff;
+      --bg-mid: #b3ecff;
+      --bg-bot: #7ad7f0;
+      --ocean-deep: #005b8f;
+      --ocean-main: #0091c2;
+      --ocean-light: #38bdf8;
+      --coral: #ff7e95;
+      --glass: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.9);
+      --text-main: #0a3c59;
+      --text-sub: #3b6f8c;
+      --radius: 20px;
+      --shadow: 0 10px 28px rgba(0, 91, 143, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 88px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
+      min-height: 100vh;
+    }
+
+    .wave-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .b1 { width: 140px; height: 140px; top: -30px; right: -20px; }
+    .b2 { width: 90px; height: 90px; top: 180px; left: -25px; }
+    .b3 { width: 180px; height: 180px; bottom: 80px; right: -50px; }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(0, 114, 255, 0.3);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.02em;
+      color: var(--ocean-deep);
+    }
+    .brand p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .icon-btn {
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--ocean-deep);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 91, 143, 0.1);
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ocean-deep);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .title-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .meter-amount {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ocean-deep);
+    }
+    .meter-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+    .progress-bar {
+      height: 10px;
+      background: rgba(0, 91, 143, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00d2ff, #0082c8, #ff7e95);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+    .meter-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+    .countdown-pill {
+      display: inline-block;
+      background: rgba(0, 145, 194, 0.12);
+      color: var(--ocean-deep);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .billing-links {
+      display: flex;
+      gap: 8px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(0, 145, 194, 0.2);
+    }
+    .billing-link {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ocean-deep);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(0, 145, 194, 0.22);
+      padding: 6px 6px;
+      border-radius: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* フォルダタブ（キャラ・ギャラリー共通） */
+    .folder-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+      border-bottom: 1px solid rgba(0, 145, 194, 0.12);
+      align-items: center;
+    }
+    .folder-bar::-webkit-scrollbar { display: none; }
+    .folder-chip {
+      flex: 0 0 auto;
+      border: 1.5px solid rgba(0, 145, 194, 0.22);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-sub);
+      border-radius: 99px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    .folder-chip.active {
+      background: var(--ocean-main);
+      color: #fff;
+      border-color: var(--ocean-main);
+      box-shadow: 0 3px 8px rgba(0, 145, 194, 0.25);
+    }
+    .folder-add-chip {
+      flex: 0 0 auto;
+      border: 1.5px dashed rgba(0, 145, 194, 0.45);
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--ocean-deep);
+      border-radius: 99px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .folder-edit-chip {
+      flex: 0 0 auto;
+      border: 1.5px solid rgba(15, 118, 110, 0.35);
+      background: rgba(240, 253, 250, 0.9);
+      color: #0f766e;
+      border-radius: 99px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chara-list {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+      min-height: 82px;
+      align-items: center;
+    }
+    .chara-list::-webkit-scrollbar { display: none; }
+    .empty-chara-msg {
+      font-size: 11px;
+      color: var(--text-sub);
+      padding: 10px 4px;
+    }
+    .chara-chip {
+      position: relative;
+      flex: 0 0 auto;
+      width: 78px;
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chara-chip.active {
+      border-color: var(--ocean-main);
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 145, 194, 0.22);
+    }
+    .chara-check {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ocean-main);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: none;
+      place-items: center;
+    }
+    .chara-chip.active .chara-check {
+      display: grid;
+    }
+    .chara-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      margin: 0 auto 4px;
+      background: linear-gradient(135deg, #c2f0ff, #ffe0e9);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      overflow: hidden;
+    }
+    .chara-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .chara-name {
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .add-chara-btn {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ocean-main);
+      background: rgba(0, 145, 194, 0.1);
+      border: none;
+      padding: 4px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+    .edit-chara-btn {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f766e;
+      background: rgba(15, 118, 110, 0.12);
+      border: none;
+      padding: 4px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+    .edit-chara-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .ref-indicator {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ref-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .ref-badge.on {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .ref-badge.off {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+    .clear-sel-btn {
+      border: none;
+      background: transparent;
+      color: #d6456b;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(0, 91, 143, 0.08);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--ocean-deep);
+      box-shadow: 0 2px 8px rgba(0, 91, 143, 0.12);
+    }
+
+    /* 動画モード用Flow案内カード */
+    .flow-notice {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid rgba(0, 145, 194, 0.22);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .flow-notice strong {
+      display: block;
+      font-size: 13px;
+      color: var(--ocean-deep);
+      margin-bottom: 5px;
+    }
+    .flow-notice ul {
+      margin: 0 0 10px;
+      padding-left: 16px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-sub);
+    }
+    .flow-link-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 12px;
+      padding: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #0072ff 0%, #00c6ff 100%);
+      box-shadow: 0 4px 12px rgba(0, 114, 255, 0.22);
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+    .model-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .model-row select {
+      margin-bottom: 0;
+      flex: 1;
+    }
+    .refresh-btn {
+      flex: 0 0 auto;
+      border: 1.5px solid rgba(0, 145, 194, 0.25);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ocean-deep);
+      border-radius: 12px;
+      padding: 10px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    select, textarea, input[type="text"], input[type="password"] {
+      width: 100%;
+      border: 1.5px solid rgba(0, 145, 194, 0.25);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.9);
+      outline: none;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    select:focus, textarea:focus, input:focus {
+      border-color: var(--ocean-main);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .mini-help-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 145, 194, 0.45);
+      background: #ffffff;
+      color: var(--ocean-deep);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 2px 5px rgba(0, 91, 143, 0.12);
+    }
+    .mini-help-btn:active { transform: scale(0.92); }
+    .cost-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fff0f3;
+      color: #d6456b;
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+    .api-status {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: #e6f7ff;
+      color: var(--ocean-deep);
+    }
+
+    .model-table-wrap {
+      overflow-x: auto;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 145, 194, 0.2);
+      background: #ffffff;
+    }
+    .model-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: left;
+    }
+    .model-table th {
+      background: #e6f7ff;
+      color: var(--ocean-deep);
+      font-weight: 800;
+      padding: 8px 9px;
+      border-bottom: 1px solid rgba(0, 145, 194, 0.2);
+      white-space: nowrap;
+    }
+    .model-table td {
+      padding: 9px;
+      border-bottom: 1px solid rgba(0, 145, 194, 0.1);
+      color: var(--text-sub);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    .model-table tr:last-child td { border-bottom: none; }
+    .model-table td strong {
+      color: var(--ocean-deep);
+      display: block;
+    }
+    .price-tag {
+      font-weight: 800;
+      color: #d6456b;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+      box-shadow: 0 6px 16px rgba(0, 131, 176, 0.35);
+      cursor: pointer;
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-save {
+      width: 100%;
+      border: 1.5px solid var(--ocean-main);
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ocean-deep);
+      background: #e0f7ff;
+      cursor: pointer;
+    }
+    .btn-save:active { transform: scale(0.98); }
+
+    .btn-danger {
+      width: 100%;
+      border: 1.5px solid #fecdd3;
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #be123c;
+      background: #fff1f2;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .result-box {
+      margin-top: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid rgba(0, 145, 194, 0.15);
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .result-box img, .result-box video {
+      width: 100%;
+      display: block;
+    }
+    .result-caption {
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+    .result-actions {
+      padding: 0 10px 10px;
+    }
+
+    .error-box {
+      margin-top: 10px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #be123c;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 11px;
+      line-height: 1.5;
+      display: none;
+      word-break: break-word;
+    }
+    .error-box.show { display: block; }
+
+    .video-status-box {
+      margin-top: 10px;
+      background: #e6f7ff;
+      border: 1px solid rgba(0, 145, 194, 0.25);
+      color: var(--ocean-deep);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 11px;
+      line-height: 1.5;
+      display: none;
+    }
+    .video-status-box.show { display: block; }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .gal-item {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 145, 194, 0.16);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .gal-item:active { transform: scale(0.97); }
+    .gal-thumb {
+      height: 124px;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      background: linear-gradient(135deg, #cceeff, #e0fff8);
+      overflow: hidden;
+    }
+    .gal-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .gal-info {
+      padding: 8px;
+      font-size: 11px;
+    }
+    .gal-info strong {
+      display: block;
+      color: var(--ocean-deep);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gal-info p {
+      margin: 0;
+      color: var(--text-sub);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(0, 145, 194, 0.15);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px 14px;
+      z-index: 10;
+    }
+    .nav-item {
+      border: none;
+      background: none;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--ocean-main); }
+    .nav-item span { font-size: 18px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 60, 89, 0.5);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: #f5fcff;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 16px 28px;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.2);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--ocean-deep);
+    }
+    .close-btn {
+      border: none;
+      background: rgba(0, 91, 143, 0.1);
+      color: var(--ocean-deep);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .edit-preview {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1.5px solid rgba(0, 145, 194, 0.25);
+      margin-bottom: 8px;
+      display: none;
+    }
+
+    .viewer-img {
+      width: 100%;
+      border-radius: 14px;
+      display: block;
+      margin-bottom: 10px;
+      border: 1px solid rgba(0, 145, 194, 0.15);
+      background: #fff;
+    }
+    .viewer-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(0, 145, 194, 0.12);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .viewer-meta strong {
+      color: var(--ocean-deep);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .guide-item {
+      background: #ffffff;
+      border: 1.5px solid rgba(0, 145, 194, 0.16);
+      border-radius: 16px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .guide-item:last-of-type { margin-bottom: 14px; }
+    .guide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .guide-head strong {
+      font-size: 13px;
+      color: var(--ocean-deep);
+    }
+    .guide-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(0, 145, 194, 0.12);
+      color: var(--ocean-main);
+    }
+    .guide-badge.warn {
+      background: #fff0f3;
+      color: #d6456b;
+    }
+    .guide-item p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-sub);
+    }
+    .guide-meta {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(0, 145, 194, 0.18);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ocean-deep);
+    }
+    .guide-meta.alert {
+      color: #be123c;
+    }
+
+    .hidden { display: none; }
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ocean-deep);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      max-width: 88%;
+      text-align: center;
+      line-height: 1.4;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+    .toast.show { opacity: 1; }
+  </style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0e7fa8">
+</head>
+<body>
+  <div class="wave-bg">
+    <div class="bubble b1"></div>
+    <div class="bubble b2"></div>
+    <div class="bubble b3"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="container">
+    <!-- ヘッダー -->
+    <div class="header">
+      <div class="brand">
+        <div class="brand-icon">🌺</div>
+        <div>
+          <h1>Tropical Studio</h1>
+          <p>Google AI Pro フル稼働・創作ハブ</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openModal('guideModal')" title="使い分けガイド">？</button>
+        <button class="icon-btn" onclick="openModal('settingsModal')" title="設定">⚙️</button>
+      </div>
+    </div>
+
+    <!-- 残量メーター＆直リンク -->
+    <div class="card">
+      <div class="meter-top">
+        <div>
+          <span class="meter-sub">今月のAPIクレジット残量（目安）</span>
+          <div class="meter-amount" id="remainText">$10.00 / $10.00</div>
+        </div>
+        <button class="add-chara-btn" onclick="resetBudget()">リセット</button>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="meter-foot">
+        <span class="countdown-pill" id="countdownText">次の24日まで あと--日</span>
+        <span>毎月24日に自動リセット</span>
+      </div>
+      <div class="billing-links">
+        <a class="billing-link" href="https://aistudio.google.com/app/usage" target="_blank" rel="noopener noreferrer">📊 使用量・残高確認 ↗</a>
+        <a class="billing-link" href="https://console.cloud.google.com/billing" target="_blank" rel="noopener noreferrer">💳 クレジット・期限 ↗</a>
+      </div>
+    </div>
+
+    <!-- メイン画面：スタジオ -->
+    <div id="viewStudio">
+      <div class="card">
+        <div class="card-title">
+          <span>🐚 キャラ固定（複数選択OK）</span>
+          <div class="title-btns">
+            <button class="edit-chara-btn" id="editSelectedBtn" onclick="openEditChara()">✏️ 編集</button>
+            <button class="add-chara-btn" onclick="openCreateChara()">＋ 登録</button>
+          </div>
+        </div>
+        <div class="folder-bar" id="folderBar"></div>
+        <div class="chara-list" id="charaList"></div>
+        <div class="ref-indicator" id="refIndicator"></div>
+      </div>
+
+      <div class="card">
+        <div class="segment">
+          <button class="seg-btn active" id="modeImg" onclick="setMode('image')">🖼️ 画像生成</button>
+          <button class="seg-btn" id="modeVid" onclick="setMode('video')">🎬 動画生成（軽量）</button>
+        </div>
+
+        <!-- 画像生成フォーム -->
+        <div id="imageGenArea">
+          <label for="modelSelect">使用モデル（🔄で使えるモデルを自動取得）</label>
+          <div class="model-row">
+            <select id="modelSelect" onchange="updateCostPill()"></select>
+            <button class="refresh-btn" onclick="fetchAvailableModels()" title="使えるモデルを再取得">🔄</button>
+          </div>
+
+          <div class="status-row">
+            <button class="mini-help-btn" onclick="openModal('modelGuideModal')" title="モデルの料金・特徴表">？</button>
+            <span class="cost-pill" id="costPill">目安コスト：約 $0.034 / 回</span>
+            <span class="api-status" id="apiStatus">デモモード</span>
+          </div>
+
+          <label for="promptInput">今日のシーン・指示（選んだキャラ全員の設定・画像が付きます）</label>
+          <textarea id="promptInput" placeholder="例：南国の海辺でアイスを食べながらくつろいでいる"></textarea>
+
+          <button class="btn-primary" id="genBtn" onclick="generateContent()">✨ 生成する</button>
+
+          <div class="error-box" id="errorBox"></div>
+
+          <div class="result-box" id="resultBox">
+            <img id="resultImg" alt="生成結果" />
+            <div class="result-caption" id="resultCaption"></div>
+            <div class="result-actions">
+              <button class="btn-save" id="resultSaveBtn" onclick="saveCurrentResult()">💾 画像を保存する</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 動画生成（軽量設計・非同期呼び出し） -->
+        <div id="videoGenArea" class="hidden">
+          <div class="flow-notice">
+            <strong>💡 まずは月末で消える Google Flow が最優先！</strong>
+            <ul>
+              <li><strong>Flow推奨料金：</strong>毎月1,000クレジット付与（<strong>月末リセット・繰り越しなし</strong>）。普段の動画はFlowで作るのがお得です。</li>
+              <li><strong>API（Veo）の目安：</strong>1秒あたり約 $0.35〜$0.75（1本5〜8秒で <strong>約 $1.75〜$6.00</strong>）。月$10枠が余ったときの消化用です。</li>
+              <li><strong>軽量＆非同期設計：</strong>完成まで数十秒〜数分かかります（自動で待機します）。重くならないようアプリ内（IndexedDB）には保存しないので、その場で端末へダウンロードしてください。</li>
+            </ul>
+            <a class="flow-link-btn" href="https://flow.google.com/" target="_blank" rel="noopener noreferrer">
+              🌊 Google Flow を開く（おすすめ）↗
+            </a>
+          </div>
+
+          <label for="videoModelSelect">動画モデル（🔄でAPIキー対応モデルを取得）</label>
+          <div class="model-row">
+            <select id="videoModelSelect"></select>
+            <button class="refresh-btn" onclick="fetchAvailableModels()" title="使えるモデルを再取得">🔄</button>
+          </div>
+
+          <div class="status-row">
+            <span class="cost-pill">目安コスト：約 $1.75〜$6.00 / 本</span>
+            <span class="api-status" id="videoApiStatus">デモモード</span>
+          </div>
+
+          <label for="videoPromptInput">動画のシーン・動きの指示</label>
+          <textarea id="videoPromptInput" placeholder="例：南国の海辺で波が揺れていて、キャラクターが笑顔で手を振る"></textarea>
+
+          <button class="btn-primary" id="videoGenBtn" onclick="generateVideo()">🎬 動画を生成する（軽量モード）</button>
+
+          <div class="video-status-box" id="videoStatusBox"></div>
+          <div class="error-box" id="videoErrorBox"></div>
+
+          <div class="result-box" id="videoResultBox">
+            <video id="videoResultEl" controls playsinline></video>
+            <div class="result-caption" id="videoResultCaption"></div>
+            <div class="result-actions">
+              <button class="btn-save" onclick="saveCurrentVideo()">💾 動画を端末に保存する</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ギャラリー画面 -->
+    <div id="viewGallery" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>🌴 生成ギャラリー</span>
+          <button class="add-chara-btn" onclick="clearGallery()">全消去</button>
+        </div>
+        <div class="folder-bar" id="galFolderBar"></div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ボトムナビ -->
+  <div class="bottom-nav">
+    <button class="nav-item active" id="navStudio" onclick="switchTab('studio')">
+      <span>🎨</span>
+      スタジオ
+    </button>
+    <button class="nav-item" id="navGallery" onclick="switchTab('gallery')">
+      <span>🗂️</span>
+      ギャラリー
+    </button>
+    <a class="nav-item" href="https://flow.google.com/" target="_blank" rel="noopener noreferrer">
+      <span>🌊</span>
+      Flow ↗
+    </a>
+    <a class="nav-item" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">
+      <span>⚡</span>
+      Colab ↗
+    </a>
+  </div>
+
+  <!-- ギャラリー詳細モーダル -->
+  <div class="modal-backdrop" id="viewerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="viewerTitle">🖼️ 画像詳細</h2>
+        <button class="close-btn" onclick="closeModal('viewerModal')">×</button>
+      </div>
+      <img id="viewerImg" class="viewer-img hidden" alt="拡大画像" />
+      <div class="viewer-meta">
+        <strong id="viewerMetaHead"></strong>
+        <div id="viewerMetaPrompt"></div>
+      </div>
+      <label for="viewerFolderSelect">保存先フォルダ（移動できます）</label>
+      <select id="viewerFolderSelect" onchange="moveViewerItemFolder()"></select>
+      <button class="btn-save" id="viewerSaveBtn" onclick="saveViewerImage()">💾 この画像を保存する</button>
+      <button class="btn-danger" onclick="deleteViewerItem()">🗑️ この1枚を削除する</button>
+    </div>
+  </div>
+
+  <!-- キャラ用フォルダ追加・編集モーダル -->
+  <div class="modal-backdrop" id="folderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="folderModalTitle">📁 新しいフォルダを作成</h2>
+        <button class="close-btn" onclick="closeModal('folderModal')">×</button>
+      </div>
+      <label>フォルダ名</label>
+      <input type="text" id="newFolderName" placeholder="例：ゴスレンジャー" />
+      <button class="btn-primary" id="saveFolderBtn" onclick="saveFolder()">💾 作成する</button>
+      <button class="btn-danger hidden" id="deleteFolderBtn" onclick="deleteEditingFolder()">🗑️ このフォルダを削除</button>
+    </div>
+  </div>
+
+  <!-- ギャラリー用フォルダ追加・編集モーダル -->
+  <div class="modal-backdrop" id="galFolderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="galFolderModalTitle">📁 ギャラリーのフォルダを作成</h2>
+        <button class="close-btn" onclick="closeModal('galFolderModal')">×</button>
+      </div>
+      <label>フォルダ名</label>
+      <input type="text" id="newGalFolderName" placeholder="例：お気に入り・本番用" />
+      <button class="btn-primary" id="saveGalFolderBtn" onclick="saveGalFolder()">💾 作成する</button>
+      <button class="btn-danger hidden" id="deleteGalFolderBtn" onclick="deleteEditingGalFolder()">🗑️ このフォルダを削除</button>
+    </div>
+  </div>
+
+  <!-- キャラ登録・編集モーダル -->
+  <div class="modal-backdrop" id="charaModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="charaModalTitle">🐚 新しいキャラ（擬似LoRA）登録</h2>
+        <button class="close-btn" onclick="closeModal('charaModal')">×</button>
+      </div>
+      <label>所属フォルダ</label>
+      <select id="charaFolderSelect"></select>
+      <label>キャラ名</label>
+      <input type="text" id="newCharaName" placeholder="例：ワタちゃん" />
+      <label>固定プロンプト（見た目・服装・絵柄など）</label>
+      <textarea id="newCharaPrompt" placeholder="例：cute round plush shark toy wearing yellow bandana, soft fabric texture, adorable"></textarea>
+      <label>基準画像（IndexedDB保存・生成時に一緒に送信されます）</label>
+      <img id="editCharaPreview" class="edit-preview" alt="現在の基準画像" />
+      <input type="file" id="newCharaImg" accept="image/*" style="margin-bottom:14px;font-size:12px;" />
+      <button class="btn-primary" id="saveCharaBtn" onclick="saveChara()">💾 登録する</button>
+      <button class="btn-danger hidden" id="deleteCharaBtn" onclick="deleteEditingChara()">🗑️ このキャラを削除</button>
+    </div>
+  </div>
+
+  <!-- 設定モーダル -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ API・連携設定</h2>
+        <button class="close-btn" onclick="closeModal('settingsModal')">×</button>
+      </div>
+      <label>Gemini APIキー（Google AI Studioで発行）</label>
+      <input type="password" id="apiKeyInput" placeholder="AIza..." />
+      <p style="font-size:11px;color:#3b6f8c;margin:0 0 12px;">
+        ※保存すると自動で「今あなたのキーで使える画像・動画モデル」を読み込みます。
+      </p>
+      <button class="btn-primary" onclick="saveSettings()">💾 保存＆モデル更新</button>
+    </div>
+  </div>
+
+  <!-- モデルの料金・特徴表モーダル -->
+  <div class="modal-backdrop" id="modelGuideModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>？ モデル別の料金・特徴（1K目安）</h2>
+        <button class="close-btn" onclick="closeModal('modelGuideModal')">×</button>
+      </div>
+
+      <div class="model-table-wrap">
+        <table class="model-table">
+          <thead>
+            <tr>
+              <th>モデル名</th>
+              <th>目安（1枚）</th>
+              <th>特徴・使いどころ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Nano Banana 2 Lite</strong></td>
+              <td><span class="price-tag">約 $0.034</span><br>(約5円)</td>
+              <td>最安・爆速。ラフ案や普段の量産に一番おすすめ。</td>
+            </tr>
+            <tr>
+              <td><strong>Nano Banana（初代）</strong></td>
+              <td><span class="price-tag">約 $0.039</span></td>
+              <td>旧世代モデル。基本的にはLiteの方が安くて速いです。</td>
+            </tr>
+            <tr>
+              <td><strong>Nano Banana 2</strong></td>
+              <td><span class="price-tag">約 $0.067</span><br>(Liteの約2倍)</td>
+              <td>バランス型。日常使いの主力。</td>
+            </tr>
+            <tr>
+              <td><strong>Nano Banana Pro</strong></td>
+              <td><span class="price-tag">約 $0.134</span><br>(Liteの約4倍)</td>
+              <td>最高品質・4K対応。気合を入れた仕上げの本番用。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="font-size:11px;color:#3b6f8c;margin:0 0 12px;line-height:1.45;">
+        ※料金は1K解像度・1枚あたりの目安です。月$10枠なら <strong>Lite で約290〜300枚</strong> 生成できます。
+      </p>
+
+      <button class="btn-primary" onclick="closeModal('modelGuideModal')">わかった！</button>
+    </div>
+  </div>
+
+  <!-- 使い分けガイドモーダル -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>？ どれをいつ使う？早見表</h2>
+        <button class="close-btn" onclick="closeModal('guideModal')">×</button>
+      </div>
+
+      <div class="guide-item">
+        <div class="guide-head">
+          <strong>🌺 ここ（Tropical Studio）</strong>
+          <span class="guide-badge">月$10 API枠</span>
+        </div>
+        <p>普段のサクッと画像生成や、残量メーターを見ながら使いたいとき。登録した擬似LoRA（基準画像＋固定プロンプト）で手軽に回すのに向いています。</p>
+        <div class="guide-meta">📅 更新日：毎月24日（Google One基準）／ 有効期限：約1年（繰り越し可）</div>
+      </div>
+
+      <div class="guide-item">
+        <div class="guide-head">
+          <strong>🌊 Google Flow</strong>
+          <span class="guide-badge warn">月1,000枠・月末消滅</span>
+        </div>
+        <p>キャラを固定して動画や画像をガッツリ作り込みたいとき。タイムラインや延長・素材管理が揃った公式スタジオなので、動画制作は基本ここが楽です。</p>
+        <div class="guide-meta alert">⚠️ 期限：毎月末リセット（翌月への繰り越しなし！）使い切るならここ最優先</div>
+      </div>
+
+      <div class="guide-item">
+        <div class="guide-head">
+          <strong>⚡ Google Colab（スパコン）</strong>
+          <span class="guide-badge">月200単位</span>
+        </div>
+        <p>本物のLoRA（.safetensors）を使いたいときや、画像のまとめて高画質化・動画変換など、スマホじゃ重い処理をクラウドGPUに丸投げしたいとき。</p>
+        <div class="guide-meta">📅 有効期限：付与から90日間（しばらく貯められる）</div>
+      </div>
+
+      <button class="btn-primary" onclick="closeModal('guideModal')">わかった！</button>
+    </div>
+  </div>
+
+  <script>
+    const BUDGET_MAX = 10.0;
+    const RESET_DAY = 24;
+    const DB_NAME = "TropicalStudioDB";
+    const DB_VERSION = 1;
+
+    const DEFAULT_MODELS = {
+      image: [
+        { id: "imagen-3.0-generate-002", name: "Imagen 3（標準）", method: "predict", cost: 0.03 },
+        { id: "gemini-2.0-flash-exp-image-generation", name: "Gemini 2.0 Flash Image", method: "generateContent", cost: 0.034 }
+      ],
+      video: [
+        { id: "veo-2.0-generate-001", name: "Veo 2.0（🔄で最新取得推奨）", method: "predictLongRunning", cost: 2.0 }
+      ]
+    };
+
+    let db = null;
+    let editingCharaId = null;
+    let editingFolderId = null;
+    let editingGalFolderId = null;
+    let viewerIndex = -1;
+    let lastResultImg = "";
+    let lastResultName = "tropical";
+    let lastVideoBlobUrl = "";
+
+    let state = {
+      spent: parseFloat(localStorage.getItem("ts_spent") || "0"),
+      mode: "image",
+      selectedFolderId: localStorage.getItem("ts_selected_folder") || "all",
+      selectedGalFolderId: localStorage.getItem("ts_selected_gal_folder") || "all",
+      selectedCharaIds: [],
+      models: JSON.parse(localStorage.getItem("ts_models") || JSON.stringify(DEFAULT_MODELS)),
+      folders: JSON.parse(localStorage.getItem("ts_folders") || JSON.stringify([
+        { id: "default", name: "一般" }
+      ])),
+      galFolders: JSON.parse(localStorage.getItem("ts_gal_folders") || JSON.stringify([
+        { id: "default", name: "一般" }
+      ])),
+      charas: [],
+      gallery: []
+    };
+
+    // ===== IndexedDB ヘルパー =====
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains("kv")) idb.createObjectStore("kv");
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function idbGet(key) {
+      return new Promise((resolve, reject) => {
+        if (!db) return resolve(undefined);
+        const tx = db.transaction("kv", "readonly");
+        const req = tx.objectStore("kv").get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbSet(key, val) {
+      return new Promise((resolve, reject) => {
+        if (!db) return resolve();
+        const tx = db.transaction("kv", "readwrite");
+        const req = tx.objectStore("kv").put(val, key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function persistCharas() { await idbSet("charas", state.charas); }
+    async function persistGallery() { await idbSet("gallery", state.gallery); }
+
+    // ===== ダウンロード =====
+    function downloadDataUrl(dataUrl, baseName) {
+      if (!dataUrl) {
+        showToast("保存できる画像がありません");
+        return;
+      }
+      const extMatch = dataUrl.match(/^data:image\/([a-zA-Z0-9+]+);/);
+      const ext = extMatch ? extMatch[1].replace("jpeg", "jpg") : "png";
+      const safeName = (baseName || "tropical").replace(/[^\w\u3040-\u30ff\u4e00-\u9faf-]+/g, "_");
+      const filename = `${safeName}_${Date.now()}.${ext}`;
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("画像を保存しました💾");
+    }
+
+    function saveCurrentResult() { downloadDataUrl(lastResultImg, lastResultName); }
+
+    function saveCurrentVideo() {
+      if (!lastVideoBlobUrl) {
+        showToast("保存できる動画がありません");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = lastVideoBlobUrl;
+      a.download = `tropical_video_${Date.now()}.mp4`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("動画を保存しました💾");
+    }
+
+    function estimateModelCost(nameOrId) {
+      const s = (nameOrId || "").toLowerCase();
+      if (s.includes("pro")) return 0.134;
+      if (s.includes("lite")) return 0.034;
+      if (s.includes("banana 2") || s.includes("banana-2") || s.includes("2.5-flash-image")) return 0.067;
+      if (s.includes("banana")) return 0.039;
+      return 0.034;
+    }
+
+    function getCurrentCycleKey(now = new Date()) {
+      let y = now.getFullYear();
+      let m = now.getMonth() + 1;
+      if (now.getDate() < RESET_DAY) {
+        m -= 1;
+        if (m === 0) { m = 12; y -= 1; }
+      }
+      return `${y}-${String(m).padStart(2, "0")}`;
+    }
+
+    function getDaysUntilNextReset(now = new Date()) {
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let target = new Date(now.getFullYear(), now.getMonth(), RESET_DAY);
+      if (today >= target) target = new Date(now.getFullYear(), now.getMonth() + 1, RESET_DAY);
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function saveSelectedCharaIds() {
+      localStorage.setItem("ts_selected_charas", JSON.stringify(state.selectedCharaIds));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function checkAutoCycleReset() {
+      const currentCycle = getCurrentCycleKey();
+      const savedCycle = localStorage.getItem("ts_cycle_key");
+      if (!savedCycle) {
+        localStorage.setItem("ts_cycle_key", currentCycle);
+        return;
+      }
+      if (savedCycle !== currentCycle) {
+        state.spent = 0;
+        localStorage.setItem("ts_spent", "0");
+        localStorage.setItem("ts_cycle_key", currentCycle);
+        showToast("24日の更新日になったので残量を自動リセットしました🌴");
+      }
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("errorBox");
+      if (!msg) { box.textContent = ""; box.classList.remove("show"); return; }
+      box.textContent = "⚠️ " + msg;
+      box.classList.add("show");
+    }
+
+    function showVideoError(msg) {
+      const box = document.getElementById("videoErrorBox");
+      if (!msg) { box.textContent = ""; box.classList.remove("show"); return; }
+      box.textContent = "⚠️ " + msg;
+      box.classList.add("show");
+    }
+
+    function showVideoStatus(msg) {
+      const box = document.getElementById("videoStatusBox");
+      if (!msg) { box.textContent = ""; box.classList.remove("show"); return; }
+      box.textContent = msg;
+      box.classList.add("show");
+    }
+
+    function updateApiStatus() {
+      const key = localStorage.getItem("ts_api_key") || "";
+      ["apiStatus", "videoApiStatus"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (key) {
+          el.textContent = "API接続ON";
+          el.style.background = "#dcfce7";
+          el.style.color = "#166534";
+        } else {
+          el.textContent = "デモモード";
+          el.style.background = "#e6f7ff";
+          el.style.color = "#005b8f";
+        }
+      });
+    }
+
+    function renderBudget() {
+      const remain = Math.max(0, BUDGET_MAX - state.spent);
+      const pct = Math.min(100, (state.spent / BUDGET_MAX) * 100);
+      document.getElementById("remainText").textContent = `$${remain.toFixed(2)} / $${BUDGET_MAX.toFixed(2)}`;
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("countdownText").textContent = `次の24日まで あと${getDaysUntilNextReset()}日`;
+    }
+
+    function resetBudget() {
+      if (!confirm("今月の利用カウンターを $0.00 にリセットしますか？")) return;
+      state.spent = 0;
+      localStorage.setItem("ts_spent", "0");
+      localStorage.setItem("ts_cycle_key", getCurrentCycleKey());
+      renderBudget();
+      showToast("カウンターをリセットしました🌴");
+    }
+
+    // ===== キャラ用フォルダ =====
+    function renderFolders() {
+      const bar = document.getElementById("folderBar");
+      bar.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.className = "folder-chip" + (state.selectedFolderId === "all" ? " active" : "");
+      allBtn.textContent = "すべて";
+      allBtn.onclick = () => { state.selectedFolderId = "all"; localStorage.setItem("ts_selected_folder", "all"); renderFolders(); renderCharas(); };
+      bar.appendChild(allBtn);
+
+      state.folders.forEach(f => {
+        const btn = document.createElement("button");
+        btn.className = "folder-chip" + (state.selectedFolderId === f.id ? " active" : "");
+        btn.textContent = "📁 " + f.name;
+        btn.onclick = () => { state.selectedFolderId = f.id; localStorage.setItem("ts_selected_folder", f.id); renderFolders(); renderCharas(); };
+        bar.appendChild(btn);
+      });
+
+      if (state.selectedFolderId !== "all" && state.folders.some(f => f.id === state.selectedFolderId)) {
+        const editFBtn = document.createElement("button");
+        editFBtn.className = "folder-edit-chip";
+        editFBtn.textContent = "✏️";
+        editFBtn.onclick = () => openEditFolder(state.selectedFolderId);
+        bar.appendChild(editFBtn);
+      }
+
+      const addBtn = document.createElement("button");
+      addBtn.className = "folder-add-chip";
+      addBtn.textContent = "＋ フォルダ";
+      addBtn.onclick = openCreateFolder;
+      bar.appendChild(addBtn);
+    }
+
+    function openCreateFolder() {
+      editingFolderId = null;
+      document.getElementById("folderModalTitle").textContent = "📁 新しいフォルダを作成";
+      document.getElementById("newFolderName").value = "";
+      document.getElementById("saveFolderBtn").textContent = "💾 作成する";
+      document.getElementById("deleteFolderBtn").classList.add("hidden");
+      openModal("folderModal");
+    }
+
+    function openEditFolder(folderId) {
+      const f = state.folders.find(x => x.id === folderId);
+      if (!f) return;
+      editingFolderId = f.id;
+      document.getElementById("folderModalTitle").textContent = "✏️ フォルダを編集";
+      document.getElementById("newFolderName").value = f.name;
+      document.getElementById("saveFolderBtn").textContent = "💾 名前を更新";
+      document.getElementById("deleteFolderBtn").classList.remove("hidden");
+      openModal("folderModal");
+    }
+
+    function saveFolder() {
+      const name = document.getElementById("newFolderName").value.trim();
+      if (!name) { showToast("フォルダ名を入れてください"); return; }
+      if (editingFolderId) {
+        const target = state.folders.find(f => f.id === editingFolderId);
+        if (target) target.name = name;
+        showToast(`フォルダ名を「${name}」に変更しました✏️`);
+      } else {
+        const id = "f_" + Date.now();
+        state.folders.push({ id, name });
+        state.selectedFolderId = id;
+        localStorage.setItem("ts_selected_folder", id);
+        showToast(`「${name}」を作成しました📁`);
+      }
+      localStorage.setItem("ts_folders", JSON.stringify(state.folders));
+      renderFolders(); renderCharas(); closeModal("folderModal");
+    }
+
+    async function deleteEditingFolder() {
+      if (!editingFolderId) return;
+      const target = state.folders.find(f => f.id === editingFolderId);
+      if (!confirm(`フォルダ「${target ? target.name : ""}」を削除しますか？\n※中のキャラは削除されず他のフォルダに残ります。`)) return;
+      const remaining = state.folders.filter(f => f.id !== editingFolderId);
+      const fallbackFolderId = remaining.length > 0 ? remaining[0].id : "unfiled";
+      state.charas.forEach(c => { if ((c.folderId || "default") === editingFolderId) c.folderId = fallbackFolderId; });
+      state.folders = remaining;
+      state.selectedFolderId = "all";
+      localStorage.setItem("ts_folders", JSON.stringify(state.folders));
+      localStorage.setItem("ts_selected_folder", "all");
+      await persistCharas(); renderFolders(); renderCharas(); closeModal("folderModal");
+      showToast("フォルダを削除しました");
+    }
+
+    // ===== ギャラリー用フォルダ =====
+    function renderGalFolders() {
+      const bar = document.getElementById("galFolderBar");
+      bar.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.className = "folder-chip" + (state.selectedGalFolderId === "all" ? " active" : "");
+      allBtn.textContent = "すべて";
+      allBtn.onclick = () => { state.selectedGalFolderId = "all"; localStorage.setItem("ts_selected_gal_folder", "all"); renderGalFolders(); renderGallery(); };
+      bar.appendChild(allBtn);
+
+      state.galFolders.forEach(f => {
+        const btn = document.createElement("button");
+        btn.className = "folder-chip" + (state.selectedGalFolderId === f.id ? " active" : "");
+        btn.textContent = "📁 " + f.name;
+        btn.onclick = () => { state.selectedGalFolderId = f.id; localStorage.setItem("ts_selected_gal_folder", f.id); renderGalFolders(); renderGallery(); };
+        bar.appendChild(btn);
+      });
+
+      if (state.selectedGalFolderId !== "all" && state.galFolders.some(f => f.id === state.selectedGalFolderId)) {
+        const editFBtn = document.createElement("button");
+        editFBtn.className = "folder-edit-chip";
+        editFBtn.textContent = "✏️";
+        editFBtn.onclick = () => openEditGalFolder(state.selectedGalFolderId);
+        bar.appendChild(editFBtn);
+      }
+
+      const addBtn = document.createElement("button");
+      addBtn.className = "folder-add-chip";
+      addBtn.textContent = "＋ フォルダ";
+      addBtn.onclick = openCreateGalFolder;
+      bar.appendChild(addBtn);
+    }
+
+    function openCreateGalFolder() {
+      editingGalFolderId = null;
+      document.getElementById("galFolderModalTitle").textContent = "📁 ギャラリーのフォルダを作成";
+      document.getElementById("newGalFolderName").value = "";
+      document.getElementById("saveGalFolderBtn").textContent = "💾 作成する";
+      document.getElementById("deleteGalFolderBtn").classList.add("hidden");
+      openModal("galFolderModal");
+    }
+
+    function openEditGalFolder(folderId) {
+      const f = state.galFolders.find(x => x.id === folderId);
+      if (!f) return;
+      editingGalFolderId = f.id;
+      document.getElementById("galFolderModalTitle").textContent = "✏️ ギャラリーフォルダを編集";
+      document.getElementById("newGalFolderName").value = f.name;
+      document.getElementById("saveGalFolderBtn").textContent = "💾 名前を更新";
+      document.getElementById("deleteGalFolderBtn").classList.remove("hidden");
+      openModal("galFolderModal");
+    }
+
+    function saveGalFolder() {
+      const name = document.getElementById("newGalFolderName").value.trim();
+      if (!name) { showToast("フォルダ名を入れてください"); return; }
+      if (editingGalFolderId) {
+        const target = state.galFolders.find(f => f.id === editingGalFolderId);
+        if (target) target.name = name;
+        showToast(`「${name}」に変更しました✏️`);
+      } else {
+        const id = "gf_" + Date.now();
+        state.galFolders.push({ id, name });
+        state.selectedGalFolderId = id;
+        localStorage.setItem("ts_selected_gal_folder", id);
+        showToast(`「${name}」を作成しました📁`);
+      }
+      localStorage.setItem("ts_gal_folders", JSON.stringify(state.galFolders));
+      renderGalFolders(); renderGallery(); closeModal("galFolderModal");
+    }
+
+    async function deleteEditingGalFolder() {
+      if (!editingGalFolderId) return;
+      const target = state.galFolders.find(f => f.id === editingGalFolderId);
+      if (!confirm(`フォルダ「${target ? target.name : ""}」を削除しますか？\n※中の画像は消えずに他のフォルダに残ります。`)) return;
+      const remaining = state.galFolders.filter(f => f.id !== editingGalFolderId);
+      const fallbackId = remaining.length > 0 ? remaining[0].id : "default";
+      state.gallery.forEach(item => { if ((item.folderId || "default") === editingGalFolderId) item.folderId = fallbackId; });
+      state.galFolders = remaining;
+      state.selectedGalFolderId = "all";
+      localStorage.setItem("ts_gal_folders", JSON.stringify(state.galFolders));
+      localStorage.setItem("ts_selected_gal_folder", "all");
+      await persistGallery(); renderGalFolders(); renderGallery(); closeModal("galFolderModal");
+      showToast("フォルダを削除しました");
+    }
+
+    function clearSelectedCharas() { state.selectedCharaIds = []; saveSelectedCharaIds(); renderCharas(); }
+
+    function renderCharas() {
+      const list = document.getElementById("charaList");
+      list.innerHTML = "";
+      const visibleCharas = state.selectedFolderId === "all"
+        ? state.charas
+        : state.charas.filter(c => (c.folderId || "default") === state.selectedFolderId);
+
+      if (visibleCharas.length === 0) {
+        list.innerHTML = `<div class="empty-chara-msg">このフォルダにはまだキャラがありません。「＋ 登録」から追加できます。</div>`;
+      } else {
+        visibleCharas.forEach(c => {
+          const isActive = state.selectedCharaIds.includes(c.id);
+          const div = document.createElement("div");
+          div.className = "chara-chip" + (isActive ? " active" : "");
+          div.onclick = () => {
+            if (isActive) state.selectedCharaIds = state.selectedCharaIds.filter(id => id !== c.id);
+            else state.selectedCharaIds.push(c.id);
+            saveSelectedCharaIds(); renderCharas();
+          };
+          const av = c.img
+            ? `<div class="chara-avatar"><img src="${c.img}" alt="${c.name}"></div>`
+            : `<div class="chara-avatar">${c.emoji || "🌺"}</div>`;
+          div.innerHTML = `<div class="chara-check">✓</div>${av}<div class="chara-name">${c.name}</div>`;
+          list.appendChild(div);
+        });
+      }
+
+      const selectedList = state.charas.filter(c => state.selectedCharaIds.includes(c.id));
+      document.getElementById("editSelectedBtn").disabled = selectedList.length !== 1;
+      const ind = document.getElementById("refIndicator");
+      if (selectedList.length === 0) {
+        ind.innerHTML = `<span class="ref-badge off">キャラ未選択</span><span>（タップで複数選択OK）</span>`;
+      } else {
+        const names = selectedList.map(c => c.name).join("・");
+        const imgCount = selectedList.filter(c => Boolean(c.img)).length;
+        const badge = imgCount > 0 ? `<span class="ref-badge on">画像参照 ${imgCount}枚</span>` : `<span class="ref-badge off">文字のみ</span>`;
+        ind.innerHTML = `${badge}<span>選択中(${selectedList.length})：${names}</span><button class="clear-sel-btn" onclick="clearSelectedCharas()">全解除</button>`;
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById("modeImg").classList.toggle("active", mode === "image");
+      document.getElementById("modeVid").classList.toggle("active", mode === "video");
+      document.getElementById("imageGenArea").classList.toggle("hidden", mode !== "image");
+      document.getElementById("videoGenArea").classList.toggle("hidden", mode !== "video");
+
+      if (mode === "image") {
+        const sel = document.getElementById("modelSelect");
+        sel.innerHTML = "";
+        (state.models.image || DEFAULT_MODELS.image).forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m.id;
+          opt.textContent = m.name;
+          opt.dataset.cost = m.cost != null ? m.cost : estimateModelCost(m.name + " " + m.id);
+          opt.dataset.method = m.method || "predict";
+          sel.appendChild(opt);
+        });
+        updateCostPill();
+      } else {
+        const vSel = document.getElementById("videoModelSelect");
+        vSel.innerHTML = "";
+        const list = (state.models.video && state.models.video.length > 0) ? state.models.video : DEFAULT_MODELS.video;
+        list.forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m.id;
+          opt.textContent = m.name;
+          vSel.appendChild(opt);
+        });
+      }
+    }
+
+    function updateCostPill() {
+      const sel = document.getElementById("modelSelect");
+      const opt = sel.selectedOptions[0];
+      const cost = opt ? parseFloat(opt.dataset.cost || estimateModelCost(opt.textContent + " " + opt.value)) : 0.034;
+      document.getElementById("costPill").textContent = `目安コスト：約 $${cost.toFixed(3)} / 回`;
+    }
+
+    async function fetchAvailableModels() {
+      const apiKey = (localStorage.getItem("ts_api_key") || "").trim();
+      if (!apiKey) { showToast("先に⚙️でAPIキーを入れてね"); return; }
+      showError(""); showVideoError("");
+      showToast("使えるモデルを取得中...🔄");
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+
+        const imgModels = [];
+        const vidModels = [];
+        (data.models || []).forEach(m => {
+          const id = (m.name || "").replace("models/", "");
+          const display = m.displayName || id;
+          const methods = m.supportedGenerationMethods || [];
+          const lower = id.toLowerCase();
+
+          if (methods.includes("predictLongRunning") && (lower.includes("veo") || lower.includes("video"))) {
+            vidModels.push({ id, name: `${display} (動画)`, method: "predictLongRunning", cost: 2.0 });
+          } else if (methods.includes("predict") && lower.includes("imagen")) {
+            imgModels.push({ id, name: `${display} (Imagen)`, method: "predict", cost: estimateModelCost(display + " " + id) });
+          } else if (methods.includes("generateContent") && lower.includes("image")) {
+            imgModels.push({ id, name: `${display} (Gemini画像)`, method: "generateContent", cost: estimateModelCost(display + " " + id) });
+          }
+        });
+
+        if (imgModels.length > 0) state.models.image = imgModels;
+        if (vidModels.length > 0) state.models.video = vidModels;
+        localStorage.setItem("ts_models", JSON.stringify(state.models));
+        setMode(state.mode);
+        showToast(`画像 ${imgModels.length}件 / 動画 ${vidModels.length}件 取得しました！`);
+      } catch (err) {
+        showError("モデル取得エラー：" + err.message);
+        showVideoError("モデル取得エラー：" + err.message);
+      }
+    }
+
+    function parseDataUrl(dataUrl) {
+      const m = (dataUrl || "").match(/^data:([^;]+);base64,(.+)$/);
+      if (!m) return null;
+      return { mimeType: m[1], data: m[2] };
+    }
+
+    async function generateContent() {
+      const rawPrompt = document.getElementById("promptInput").value.trim();
+      if (!rawPrompt) { showToast("シーンを入力してくださいね"); return; }
+
+      showError("");
+      const sel = document.getElementById("modelSelect");
+      const opt = sel.selectedOptions[0];
+      const modelId = opt.value;
+      const modelName = opt.textContent;
+      const method = opt.dataset.method || "predict";
+      const cost = parseFloat(opt.dataset.cost || "0.034");
+
+      const selectedList = state.charas.filter(c => state.selectedCharaIds.includes(c.id));
+      const charaPrompts = selectedList.map(c => c.prompt).filter(Boolean).join(", ");
+      const fullPrompt = charaPrompts ? `${charaPrompts}, ${rawPrompt}` : rawPrompt;
+      const charaLabel = selectedList.length > 0 ? selectedList.map(c => c.name).join("・") : "キャラなし";
+      const apiKey = (localStorage.getItem("ts_api_key") || "").trim();
+
+      const btn = document.getElementById("genBtn");
+      btn.disabled = true; btn.textContent = "🌴 生成中...";
+
+      try {
+        let imgDataUrl = ""; let refImgCount = 0;
+        if (apiKey) {
+          if (method === "generateContent") {
+            const parts = [];
+            selectedList.forEach(c => {
+              const ref = c.img ? parseDataUrl(c.img) : null;
+              if (ref) { parts.push({ inlineData: { mimeType: ref.mimeType, data: ref.data } }); refImgCount++; }
+            });
+            parts.push({ text: refImgCount > 0 ? `添付した${refImgCount}枚の画像のキャラクター全員（見た目・形・質感・色・衣装）を忠実に維持したまま、次のシーンを描いてください: ${fullPrompt}` : fullPrompt });
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseModalities: ["IMAGE", "TEXT"] } }) });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data?.error?.message || `APIエラー (${res.status})`);
+            const resParts = data?.candidates?.[0]?.content?.parts || [];
+            const imgPart = resParts.find(p => p.inlineData && p.inlineData.data);
+            if (!imgPart) throw new Error("画像データが返ってきませんでした");
+            imgDataUrl = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
+          } else {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:predict?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ instances: [{ prompt: fullPrompt }], parameters: { sampleCount: 1 } }) });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data?.error?.message || `APIエラー (${res.status})`);
+            const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
+            if (!b64) throw new Error("画像データが返ってきませんでした");
+            imgDataUrl = `data:image/png;base64,${b64}`;
+          }
+        }
+
+        const rBox = document.getElementById("resultBox");
+        const rImg = document.getElementById("resultImg");
+        const rCap = document.getElementById("resultCaption");
+        const rSave = document.getElementById("resultSaveBtn");
+        if (imgDataUrl) {
+          lastResultImg = imgDataUrl; lastResultName = charaLabel;
+          rImg.src = imgDataUrl; rImg.style.display = "block"; rSave.style.display = "block";
+          rCap.textContent = `${charaLabel}${refImgCount > 0 ? `（画像参照${refImgCount}枚）` : ""}｜${fullPrompt}`;
+          rBox.classList.add("show");
+        } else {
+          lastResultImg = ""; rBox.classList.remove("show");
+        }
+
+        state.spent += cost;
+        localStorage.setItem("ts_spent", state.spent.toFixed(3));
+        renderBudget();
+
+        const targetGalFolder = state.selectedGalFolderId !== "all" ? state.selectedGalFolderId : (state.galFolders[0]?.id || "default");
+        state.gallery.unshift({
+          mode: "image", folderId: targetGalFolder, chara: charaLabel, model: modelName, prompt: fullPrompt, img: imgDataUrl,
+          date: new Date().toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })
+        });
+        await persistGallery(); renderGallery();
+        document.getElementById("promptInput").value = "";
+        showToast(imgDataUrl ? `生成成功！（-$${cost.toFixed(3)}）` : `デモ生成完了！（-$${cost.toFixed(3)}）`);
+      } catch (err) {
+        console.error(err); showError(err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = "✨ 生成する";
+      }
+    }
+
+    // ===== 軽量Veo動画生成（非同期ポーリング・アプリ内保存なし） =====
+    async function generateVideo() {
+      const rawPrompt = document.getElementById("videoPromptInput").value.trim();
+      if (!rawPrompt) { showToast("動画のシーンを入力してくださいね"); return; }
+
+      const apiKey = (localStorage.getItem("ts_api_key") || "").trim();
+      if (!apiKey) { showVideoError("先に⚙️でGemini APIキーを設定してください。"); return; }
+
+      const vSel = document.getElementById("videoModelSelect");
+      const modelId = vSel.value;
+      if (!modelId) { showVideoError("🔄ボタンで利用可能な動画モデルを取得してください。"); return; }
+
+      const selectedList = state.charas.filter(c => state.selectedCharaIds.includes(c.id));
+      const charaPrompts = selectedList.map(c => c.prompt).filter(Boolean).join(", ");
+      const fullPrompt = charaPrompts ? `${charaPrompts}, ${rawPrompt}` : rawPrompt;
+
+      showVideoError("");
+      document.getElementById("videoResultBox").classList.remove("show");
+      const btn = document.getElementById("videoGenBtn");
+      btn.disabled = true; btn.textContent = "⏳ 予約＆生成中...";
+      showVideoStatus("動画生成をリクエストしています...（完成まで数十秒〜数分かかります）");
+
+      try {
+        const startUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:predictLongRunning?key=${encodeURIComponent(apiKey)}`;
+        const startRes = await fetch(startUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ instances: [{ prompt: fullPrompt }] })
+        });
+        const startData = await startRes.json();
+        if (!startRes.ok) throw new Error(startData?.error?.message || `動画リクエストエラー (${startRes.status})`);
+
+        const opName = startData.name;
+        if (!opName) throw new Error("ジョブID（operation name）が返ってきませんでした。");
+
+        // 最大約5分ポーリング（10秒おき×30回）
+        let opData = null;
+        for (let i = 1; i <= 30; i++) {
+          showVideoStatus(`🎬 動画を生成中です...（確認 ${i}回目 / この画面を閉じずにお待ちください）`);
+          await new Promise(r => setTimeout(r, 10000));
+          const pollRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/${opName}?key=${encodeURIComponent(apiKey)}`);
+          opData = await pollRes.json();
+          if (!pollRes.ok) throw new Error(opData?.error?.message || `状態確認エラー (${pollRes.status})`);
+          if (opData.done) break;
+        }
+
+        if (!opData || !opData.done) throw new Error("タイムアウトしました。時間をおいて再度お試しください。");
+        if (opData.error) throw new Error(opData.error.message || "動画生成に失敗しました。");
+
+        const videoUri = opData?.response?.generateVideoResponse?.generatedSamples?.[0]?.video?.uri
+          || opData?.response?.predictions?.[0]?.video?.uri;
+        if (!videoUri) throw new Error("動画URLがレスポンスに含まれていませんでした。");
+
+        showVideoStatus("動画をダウンロードして表示準備中...");
+        const dlUrl = videoUri.includes("?") ? `${videoUri}&key=${encodeURIComponent(apiKey)}` : `${videoUri}?key=${encodeURIComponent(apiKey)}`;
+        const vidRes = await fetch(dlUrl);
+        if (!vidRes.ok) throw new Error(`動画ファイル取得エラー (${vidRes.status})`);
+        const blob = await vidRes.blob();
+        if (lastVideoBlobUrl) URL.revokeObjectURL(lastVideoBlobUrl);
+        lastVideoBlobUrl = URL.createObjectURL(blob);
+
+        const vidEl = document.getElementById("videoResultEl");
+        vidEl.src = lastVideoBlobUrl;
+        document.getElementById("videoResultCaption").textContent = `※軽量設計のためアプリ内には保存されていません。下のボタンで端末に保存してください｜${fullPrompt}`;
+        document.getElementById("videoResultBox").classList.add("show");
+        showVideoStatus("");
+        showToast("動画が完成しました！端末に保存してね🎬");
+      } catch (err) {
+        console.error(err);
+        showVideoStatus("");
+        showVideoError(err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = "🎬 動画を生成する（軽量モード）";
+      }
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById("galleryGrid");
+      const itemsWithIdx = state.gallery
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => state.selectedGalFolderId === "all" || (item.folderId || "default") === state.selectedGalFolderId);
+
+      if (itemsWithIdx.length === 0) {
+        grid.innerHTML = `<p style="grid-column:1/-1;font-size:12px;color:#3b6f8c;text-align:center;padding:24px 0;">このフォルダにはまだ画像がありません🌊</p>`;
+        return;
+      }
+      grid.innerHTML = itemsWithIdx.map(({ item, idx }) => `
+        <div class="gal-item" onclick="openViewer(${idx})">
+          <div class="gal-thumb">${item.img ? `<img src="${item.img}" alt="生成画像" />` : (item.mode === "video" ? "🎬" : "🏝️")}</div>
+          <div class="gal-info"><strong>${item.chara}</strong><p>${item.date}｜${item.prompt}</p></div>
+        </div>
+      `).join("");
+    }
+
+    function openViewer(idx) {
+      const item = state.gallery[idx];
+      if (!item) return;
+      viewerIndex = idx;
+      const vImg = document.getElementById("viewerImg");
+      const vSave = document.getElementById("viewerSaveBtn");
+      document.getElementById("viewerTitle").textContent = `🖼️ ${item.chara}`;
+      document.getElementById("viewerMetaHead").textContent = `${item.date} ／ ${item.model || ""}`;
+      document.getElementById("viewerMetaPrompt").textContent = item.prompt;
+
+      const fSel = document.getElementById("viewerFolderSelect");
+      if (state.galFolders.length === 0) fSel.innerHTML = `<option value="default">一般</option>`;
+      else {
+        fSel.innerHTML = state.galFolders.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
+        fSel.value = state.galFolders.some(f => f.id === (item.folderId || "default")) ? (item.folderId || "default") : state.galFolders[0].id;
+      }
+
+      if (item.img) { vImg.src = item.img; vImg.classList.remove("hidden"); vSave.classList.remove("hidden"); }
+      else { vImg.classList.add("hidden"); vSave.classList.add("hidden"); }
+      openModal("viewerModal");
+    }
+
+    async function moveViewerItemFolder() {
+      const item = state.gallery[viewerIndex];
+      if (!item) return;
+      item.folderId = document.getElementById("viewerFolderSelect").value;
+      await persistGallery(); renderGallery(); showToast("フォルダを移動しました📁");
+    }
+
+    function saveViewerImage() {
+      const item = state.gallery[viewerIndex];
+      if (!item || !item.img) return;
+      downloadDataUrl(item.img, item.chara);
+    }
+
+    async function deleteViewerItem() {
+      if (viewerIndex < 0 || !state.gallery[viewerIndex]) return;
+      if (!confirm("この1枚をギャラリーから削除しますか？")) return;
+      state.gallery.splice(viewerIndex, 1); viewerIndex = -1;
+      await persistGallery(); renderGallery(); closeModal("viewerModal"); showToast("削除しました");
+    }
+
+    async function clearGallery() {
+      if (!confirm("ギャラリー履歴をすべて消去しますか？")) return;
+      state.gallery = []; await persistGallery(); renderGallery(); showToast("ギャラリーを空にしました");
+    }
+
+    function switchTab(tab) {
+      document.getElementById("viewStudio").classList.toggle("hidden", tab !== "studio");
+      document.getElementById("viewGallery").classList.toggle("hidden", tab !== "gallery");
+      document.getElementById("navStudio").classList.toggle("active", tab === "studio");
+      document.getElementById("navGallery").classList.toggle("active", tab === "gallery");
+    }
+
+    function openModal(id) {
+      if (id === "settingsModal") document.getElementById("apiKeyInput").value = localStorage.getItem("ts_api_key") || "";
+      document.getElementById(id).classList.add("open");
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function populateFolderSelect(selectedId) {
+      const sel = document.getElementById("charaFolderSelect");
+      if (state.folders.length === 0) { sel.innerHTML = `<option value="unfiled">未分類</option>`; return; }
+      sel.innerHTML = state.folders.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
+      sel.value = state.folders.some(f => f.id === selectedId) ? selectedId : state.folders[0].id;
+    }
+
+    function openCreateChara() {
+      editingCharaId = null;
+      document.getElementById("charaModalTitle").textContent = "🐚 新しいキャラ（擬似LoRA）登録";
+      populateFolderSelect(state.selectedFolderId !== "all" ? state.selectedFolderId : (state.folders[0]?.id || "unfiled"));
+      document.getElementById("newCharaName").value = ""; document.getElementById("newCharaPrompt").value = "";
+      document.getElementById("newCharaImg").value = ""; document.getElementById("editCharaPreview").style.display = "none";
+      document.getElementById("saveCharaBtn").textContent = "💾 登録する"; document.getElementById("deleteCharaBtn").classList.add("hidden");
+      openModal("charaModal");
+    }
+
+    function openEditChara() {
+      if (state.selectedCharaIds.length !== 1) return;
+      const c = state.charas.find(x => x.id === state.selectedCharaIds[0]);
+      if (!c) return;
+      editingCharaId = c.id;
+      document.getElementById("charaModalTitle").textContent = "✏️ キャラ（擬似LoRA）を編集";
+      populateFolderSelect(c.folderId || "default");
+      document.getElementById("newCharaName").value = c.name; document.getElementById("newCharaPrompt").value = c.prompt || "";
+      document.getElementById("newCharaImg").value = "";
+      const prev = document.getElementById("editCharaPreview");
+      if (c.img) { prev.src = c.img; prev.style.display = "block"; } else prev.style.display = "none";
+      document.getElementById("saveCharaBtn").textContent = "💾 更新する"; document.getElementById("deleteCharaBtn").classList.remove("hidden");
+      openModal("charaModal");
+    }
+
+    function saveChara() {
+      const name = document.getElementById("newCharaName").value.trim();
+      const folderId = document.getElementById("charaFolderSelect").value || "unfiled";
+      const prompt = document.getElementById("newCharaPrompt").value.trim();
+      const fileInput = document.getElementById("newCharaImg");
+      if (!name) { showToast("キャラ名を入れてください"); return; }
+
+      const finish = async (newImgData) => {
+        if (editingCharaId) {
+          const target = state.charas.find(c => c.id === editingCharaId);
+          if (target) { target.name = name; target.folderId = folderId; target.prompt = prompt; if (newImgData) target.img = newImgData; }
+          showToast(`${name} を更新しました✏️`);
+        } else {
+          const id = "c_" + Date.now();
+          state.charas.push({ id, name, folderId, prompt, emoji: "🌺", img: newImgData || "" });
+          state.selectedCharaIds = [id]; saveSelectedCharaIds();
+          showToast(`${name} を登録しました🐚`);
+        }
+        await persistCharas(); renderCharas(); fileInput.value = ""; closeModal("charaModal");
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader(); reader.onload = e => finish(e.target.result); reader.readAsDataURL(fileInput.files[0]);
+      } else finish(null);
+    }
+
+    async function deleteEditingChara() {
+      if (!editingCharaId) return;
+      const target = state.charas.find(c => c.id === editingCharaId);
+      if (!confirm(`「${target ? target.name : "このキャラ"}」を削除しますか？`)) return;
+      state.charas = state.charas.filter(c => c.id !== editingCharaId);
+      state.selectedCharaIds = state.selectedCharaIds.filter(id => id !== editingCharaId);
+      saveSelectedCharaIds(); await persistCharas(); renderCharas(); closeModal("charaModal"); showToast("削除しました");
+    }
+
+    function saveSettings() {
+      const key = document.getElementById("apiKeyInput").value.trim();
+      localStorage.setItem("ts_api_key", key); updateApiStatus(); closeModal("settingsModal");
+      if (key) fetchAvailableModels(); else showToast("デモモードに切り替えました");
+    }
+
+    // 初期化
+    async function initApp() {
+      try { db = await openDB(); } catch (e) { console.error("IndexedDB error:", e); }
+
+      let savedCharas = await idbGet("charas");
+      if (!savedCharas) {
+        const lsCharas = JSON.parse(localStorage.getItem("ts_charas") || "null");
+        if (lsCharas) {
+          savedCharas = lsCharas.filter(c => c.id !== "none");
+          await idbSet("charas", savedCharas); localStorage.removeItem("ts_charas");
+        } else {
+          savedCharas = [{ id: "wata", name: "ワタちゃん", folderId: "default", prompt: "cute round plush shark toy wearing yellow bandana, soft fabric texture", emoji: "🦈", img: "" }];
+          await idbSet("charas", savedCharas);
+        }
+      }
+      state.charas = savedCharas;
+
+      let savedGallery = await idbGet("gallery");
+      if (!savedGallery) {
+        savedGallery = JSON.parse(localStorage.getItem("ts_gallery") || "null") || [];
+        await idbSet("gallery", savedGallery); localStorage.removeItem("ts_gallery");
+      }
+      state.gallery = savedGallery;
+
+      const savedMulti = localStorage.getItem("ts_selected_charas");
+      if (savedMulti) state.selectedCharaIds = JSON.parse(savedMulti).filter(id => state.charas.some(c => c.id === id));
+      else {
+        const oldSingle = localStorage.getItem("ts_selected_chara") || "";
+        if (oldSingle && oldSingle !== "none" && state.charas.some(c => c.id === oldSingle)) state.selectedCharaIds = [oldSingle];
+      }
+
+      checkAutoCycleReset(); renderBudget(); renderFolders(); renderGalFolders();
+      renderCharas(); setMode("image"); renderGallery(); updateApiStatus();
+    }
+
+    initApp();
+  </script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
+</body>
+</html>
