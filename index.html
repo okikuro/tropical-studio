@@ -1156,6 +1156,11 @@
       <p style="font-size:11px;color:#3b6f8c;margin:0 0 12px;">
         ※保存すると自動で「今あなたのキーで使える画像・動画モデル」を読み込みます。
       </p>
+      <label>GAS 共有URL（残量＆履歴を2台で共有・任意）</label>
+      <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <p style="font-size:11px;color:#3b6f8c;margin:0 0 12px;">
+        ※APIキーは端末ごとのまま、残量と生成結果だけをスプレッドシート＆ドライブで共有します。
+      </p>
       <button class="btn-primary" onclick="saveSettings()">💾 保存＆モデル更新</button>
     </div>
   </div>
@@ -1411,6 +1416,7 @@
         localStorage.setItem("ts_spent", "0");
         localStorage.setItem("ts_cycle_key", currentCycle);
         showToast("24日の更新日になったので残量を自動リセットしました🌴");
+        pushResetToGAS(currentCycle);
       }
     }
 
@@ -1835,11 +1841,13 @@
         renderBudget();
 
         const targetGalFolder = state.selectedGalFolderId !== "all" ? state.selectedGalFolderId : (state.galFolders[0]?.id || "default");
-        state.gallery.unshift({
+        const newEntry = {
           mode: "image", folderId: targetGalFolder, chara: charaLabel, model: modelName, prompt: fullPrompt, img: imgDataUrl,
           date: new Date().toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })
-        });
+        };
+        state.gallery.unshift(newEntry);
         await persistGallery(); renderGallery();
+        pushResultToGAS(newEntry, cost);
         document.getElementById("promptInput").value = "";
         showToast(imgDataUrl ? `生成成功！（-$${cost.toFixed(3)}）` : `デモ生成完了！（-$${cost.toFixed(3)}）`);
       } catch (err) {
@@ -1998,7 +2006,10 @@
     }
 
     function openModal(id) {
-      if (id === "settingsModal") document.getElementById("apiKeyInput").value = localStorage.getItem("ts_api_key") || "";
+      if (id === "settingsModal") {
+        document.getElementById("apiKeyInput").value = localStorage.getItem("ts_api_key") || "";
+        document.getElementById("gasUrlInput").value = localStorage.getItem("ts_gas_url") || "";
+      }
       document.getElementById(id).classList.add("open");
     }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
@@ -2072,8 +2083,76 @@
 
     function saveSettings() {
       const key = document.getElementById("apiKeyInput").value.trim();
-      localStorage.setItem("ts_api_key", key); updateApiStatus(); closeModal("settingsModal");
-      if (key) fetchAvailableModels(); else showToast("デモモードに切り替えました");
+      const gasUrl = document.getElementById("gasUrlInput").value.trim();
+      localStorage.setItem("ts_api_key", key);
+      localStorage.setItem("ts_gas_url", gasUrl);
+      updateApiStatus(); closeModal("settingsModal");
+      if (gasUrl) syncFromGAS(true);
+      if (key) fetchAvailableModels();
+      else if (!gasUrl) showToast("デモモードに切り替えました");
+    }
+
+    async function syncFromGAS(showMsg = false) {
+      const gasUrl = (localStorage.getItem("ts_gas_url") || "").trim();
+      if (!gasUrl) return;
+      try {
+        const res = await fetch(`${gasUrl}?mode=sync`);
+        const data = await res.json();
+        if (!data.ok) return;
+        if (data.state && typeof data.state.spent === "number" && data.state.cycleKey === getCurrentCycleKey()) {
+          state.spent = data.state.spent;
+          localStorage.setItem("ts_spent", state.spent.toFixed(3));
+          renderBudget();
+        }
+        if (Array.isArray(data.gallery) && data.gallery.length > 0) {
+          state.gallery = data.gallery;
+          await persistGallery();
+          renderGallery();
+        }
+        if (showMsg) showToast("☁️ 共有データを同期しました");
+      } catch (e) {
+        console.warn("GAS sync failed:", e);
+        if (showMsg) showToast("⚠️ 共有データの同期に失敗しました");
+      }
+    }
+
+    async function pushResultToGAS(entry, cost) {
+      const gasUrl = (localStorage.getItem("ts_gas_url") || "").trim();
+      if (!gasUrl) return;
+      try {
+        await fetch(gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "addResult",
+            cycleKey: getCurrentCycleKey(),
+            cost,
+            date: entry.date,
+            chara: entry.chara,
+            model: entry.model,
+            folderId: entry.folderId,
+            prompt: entry.prompt,
+            mode: entry.mode,
+            imgDataUrl: entry.img || ""
+          })
+        });
+      } catch (e) {
+        console.warn("GAS push failed:", e);
+      }
+    }
+
+    async function pushResetToGAS(cycleKey) {
+      const gasUrl = (localStorage.getItem("ts_gas_url") || "").trim();
+      if (!gasUrl) return;
+      try {
+        await fetch(gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "resetBudget", cycleKey })
+        });
+      } catch (e) {
+        console.warn("GAS reset failed:", e);
+      }
     }
 
     // 初期化
@@ -2109,6 +2188,7 @@
 
       checkAutoCycleReset(); renderBudget(); renderFolders(); renderGalFolders();
       renderCharas(); setMode("image"); renderGallery(); updateApiStatus();
+      syncFromGAS(false);
     }
 
     initApp();
